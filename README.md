@@ -1,2 +1,23 @@
-# wifi-security-assessment
-onsite wireless assessment methodology covering wpa2 and wpa3, guest networks, evil twin exposure and rogue detection
+# WiFi Security Assessment
+
+Wireless assessment is the test type where the threat model changes completely: the attacker is in the parking lot or the lobby, and every perimeter control the client paid for assumes a wired position. After years of onsite engagements - enterprise campuses, telco central offices, retail estates - my view is that the network layer tells you less than the client layer, and the deliverable is usually about the client devices leaking to an attacker who never touches the infrastructure.
+
+## Survey discipline first
+
+Every assessment starts with a passive survey, and the quality bar is higher than "walked the building with a laptop". Map every SSID per channel with signal strength, log GPS- tagged traces so coverage maps and bleed analysis are reproducible, and reconcile what you see against the client's WLAN controller export. The deltas are the findings: SSIDs the controller does not know (shadow APs, someone's travel router plugged into a conference room switch - I have found a full unmanaged mesh network installed by the facilities team at a telco operations center), and SSIDs that should not bleed where they bleed. Signal outside the building envelope matters in proportion to what the SSID grants: guest network bleed is noise, corporate EAP bleed adjacent to a smoking area and a parking structure is an evil-twin staging ground.
+
+## Enterprise WPA2/WPA3: the EAP conversation
+
+The corporate SSID assessment lives or dies on EAP configuration, and the single most valuable test is whether client devices validate the RADIUS server certificate. Corporate laptops configured with PEAP/MSCHAPv2 and certificate validation disabled or a missing trusted CA list will hand credentials to any evil twin we deploy, and the deployment is trivial: a hostapd instance on a battery-powered device in the lobby broadcasting the same SSID, higher power. The 802.1X client posture question is the finding; prove it with a controlled evil twin against a designated test client, capture the credential attempt, and stop. WPA3 transition mode brings its own set of downgrade and side-channel history (Dragonslayer/Dragonblood and successor timing work), so record whether the estate runs transition or WPA3-only and test downgrade behavior against designated clients.
+
+WPA3-Enterprise with proper certificate validation is a genuinely strong posture, and when I find it I say so - a report that is all reds loses credibility. What remains testable is the backend: the RADIUS server's certificate expiry, its EAP method allowlist, whether the same RADIUS infrastructure serves the guest and IoT networks (a shared backend means one mis-issued cert is cross-network), and whether terminated users deauth cleanly on credential revocation.
+
+## Guest isolation and the segmentation proof
+
+Guest network testing is a segmentation test wearing a wireless costume, and the claims to verify empirically are: client-to-client isolation actually enforced (ARP and direct TCP between two guest clients), no route to internal ranges (probe from the guest pool against the segmentation matrix), guest DHCP scope separation from corporate, and captive portal logic - the portal is a web application exposed pre-auth to every visitor, so it inherits the whole web assessment: injection, auth bypass on the admin functions, and the classic misconfiguration of the portal's own management interface reachable from the guest VLAN. I once reached a hotel-style PMS integration through a captive portal's unauthenticated API on a corporate campus; the guest network had been "isolated" by firewall rules nobody re- checked after the portal vendor updated their product.
+
+## Opsec, safety, and the deauth question
+
+Deauthentication attacks are where engagement discipline matters most. Targeted deauth only, against designated test clients, with written approval, and only when the evidence requires it - PMKID capture and passive association harvesting achieve most of the same result without knocking a hospital wing's infusion pumps off a medical-grade SSID. Never broadcast-deauth on a site with medical, industrial or life-safety wireless in the same bands; telco central offices and hospital campuses both fall in that category and the ROE should say so explicitly. Log every active transmission with time and location, coordinate test SSIDs with the WLAN team so your evil twin is not mistaken for a real incident response situation (and so their rogue-AP countermeasures actually demonstrate working, which is itself a finding either way).
+
+Scope and authorization. Wireless testing requires written site authorization, named active-testing windows, designated victim/test clients, explicit deauth rules, and coordination with the client's WLAN and SOC teams so legitimate detections can be correlated with test activity.
