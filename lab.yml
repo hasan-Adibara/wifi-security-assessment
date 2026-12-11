@@ -1,0 +1,28 @@
+# WiFi security lab -- evil-twin + survey bench, comment-only VM recipe.
+# Radio work cannot live in docker compose: it needs a monitor-mode adapter
+# and physical isolation. This lab is a dedicated VM + one USB adapter,
+# run inside a shielded enclosure or a faraday bag, on your own spectrum.
+#
+# SETUP (isolated VM recipe, ~45 minutes):
+#   1. python v5-poc\wifi-security-assessment-poc.py --selftest
+#   2. VM: Kali/Ubuntu, USB passthrough for one adapter that supports
+#      monitor mode (atheros/ralink class). SECOND adapter optional for
+#      the evil-twin AP.
+#   3. Survey bench: sudo airmon-ng start wlan0; sudo airodump-ng wlan0mon
+#      --write survey --output-format csv ; 5 minutes against a lab AP you
+#      own. Then: python v5-poc\wifi-security-assessment-poc.py survey-01.csv
+#      Expect: your lab SSIDs parsed; transition-mode flagged if configured.
+#   4. Evil-twin bench (hostapd, own SSID only, isolated VM network):
+#      hostapd.conf with ssid=Lab-Twin, wpa=2, eap_server=1,
+#      eap_user_file accepting a TEST identity. Verify a test supplicant
+#      with validation DISABLED associates, one with a pinned CA refuses.
+#      That refusal is the entire defensive lesson; no real credentials
+#      ever transit this bench.
+#
+# HARD RULES: own hardware and spectrum only; shielded enclosure; no
+# deauthentication; no capture of anything but the designated test
+# identity; destroy captures at the end of the session.
+#
+# WHAT THIS LAB TEACHES: the finding is the client posture (validate or
+# not), not the radio; the survey CSV is the artifact, and the deltas
+# against the controller export are the findings.
