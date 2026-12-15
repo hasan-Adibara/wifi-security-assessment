@@ -155,3 +155,14 @@ One thing that recurs on nearly every onsite engagement: the probe census always
 ---
 
 **Hasan Adibara** -- Pentest Team Lead (MTN Irancell), Red Team Operations, Web & Network Penetration Testing. PTES / OWASP / MITRE ATT&CK.
+
+## The senior layer
+
+### Where it breaks at scale
+WPA2/WPA3 certification status is the entry ticket; the senior surface is *the unmanaged radio estate* — the IoT cameras and printers on WPA2-PSK shared with the vendor, the rogue AP the business unit bought, the guest network whose isolation is a promise. At scale the assessment is a spectrum-management exercise: characterize every BSS, classify each against policy, and test the isolation promises empirically from the client side.
+
+### The advanced variant
+Three lines past the survey: *enterprise-auth attacks done safely* (evil-twin credential capture against EAP networks requires ROE precision — test with your own credentials and lab APs, prove the capture rate, and never harvest real users), *WPA3's transitional reality* (the downgrade and dragonblood-era residual behaviors on mixed-mode SSIDs), and *the guest-isolation proof* (from the guest SSID, reach everything the isolation was supposed to prevent — printers, management interfaces, the IoT segment that shares the SSID's bridge). The advanced deliverable maps radio reachability into the same attack-path graph as the wired network.
+
+### The hand-off
+The captured-credential payoff pairs with `smb-relay-notes` and `network-device-credential-hygiene`; the empirical-isolation method matches `network-segmentation-review`; physical-position considerations connect to `redteam-operational-notes` (on-site OPSEC).
